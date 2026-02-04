@@ -1,0 +1,28 @@
+name: Actualizar Stock en Tiempo Real
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Se ejecuta cada hora (puedes cambiarlo)
+  workflow_dispatch: # Permite ejecutarlo manualmente desde GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Instalar Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Ejecutar script de stock
+        run: node update_stock.js
+
+      - name: Guardar cambios en el repo
+        run: |
+          git config --global user.name 'Stock Bot'
+          git config --global user.email 'bot@github.com'
+          git add stock.json
+          git commit -m "Auto-update stock: $(date)" || exit 0
+          git push
